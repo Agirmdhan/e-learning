@@ -18,37 +18,52 @@ class TelegramWebhookController extends Controller
     }
 
         $data = $request->all();
-        if (isset($data['message']['text']) && str_starts_with($data['message']['text'], '/start')) {
-            $parts = explode(' ', $data['message']['text']);
-            $token = $parts[1] ?? null;
+        
+if (isset($data['message']['text']) && str_starts_with($data['message']['text'], '/start')) {
+    $parts = explode(' ', trim($data['message']['text']));
+    $token = $parts[1] ?? null;
 
-            if ($token) {
-                $tokenHash = hash('sha256', $token);
-                $linkToken = TelegramLinkToken::where('token_hash', $tokenHash)
-                    ->whereNull('used_at')
-                    ->first();
+    $botToken = config('services.telegram.bot_token');
+    $chatId = $data['message']['chat']['id'];
 
-                if ($linkToken && now()->lt($linkToken->expires_at)) {
-                    TelegramConnection::updateOrCreate(
-                        ['user_id' => $linkToken->user_id],
-                        [
-                            'telegram_chat_id' => $data['message']['chat']['id'],
-                            'telegram_username' => $data['message']['from']['username'] ?? null,
-                            'is_active' => true,
-                            'linked_at' => now(),
-                        ]
-                    );
+    if ($token) {
+        $tokenHash = hash('sha256', $token);
 
-                    $linkToken->update(['used_at' => now()]);
+        $linkToken = TelegramLinkToken::where('token_hash', $tokenHash)
+            ->whereNull('used_at')
+            ->first();
 
-                    $botToken = config('services.telegram.bot_token');
-                    Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
-                        'chat_id' => $data['message']['chat']['id'],
-                        'text' => '✅ Akun Telegram berhasil dihubungkan ke Edunotify Universitas Bakrie!',
-                    ]);
-                }
-            }
+        if ($linkToken && now()->lt($linkToken->expires_at)) {
+            TelegramConnection::updateOrCreate(
+                ['user_id' => $linkToken->user_id],
+                [
+                    'telegram_chat_id' => $chatId,
+                    'telegram_username' => $data['message']['from']['username'] ?? null,
+                    'is_active' => true,
+                    'linked_at' => now(),
+                ]
+            );
+
+            $linkToken->update(['used_at' => now()]);
+
+            Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => '✅ Akun Telegram berhasil dihubungkan ke CampusConnect Universitas Bakrie!',
+            ]);
+        } else {
+            Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
+                'chat_id' => $chatId,
+                'text' => '❌ Token penghubung tidak valid atau sudah kedaluwarsa. Silakan buat token baru dari dashboard EduNotify.',
+            ]);
         }
+    } else {
+        Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
+            'chat_id' => $chatId,
+            'text' => "👋 Halo! Selamat datang di CampusConnect Universitas Bakrie.\n\nBot ini akan membantu mengirimkan notifikasi materi dan tugas kuliah.\n\nUntuk menghubungkan akun, silakan buat token penghubung melalui dashboard EduNotify.",
+        ]);
+    }
+}
+
 
         return response()->json(['status' => 'success']);
     }
