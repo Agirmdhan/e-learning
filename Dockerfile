@@ -1,4 +1,26 @@
+# ==========================================
+# STAGE 1: BUILD FRONTEND ASSETS WITH VITE
+# ==========================================
+FROM node:22-alpine AS frontend
 
+WORKDIR /app
+
+# Copy package files
+COPY package*.json ./
+
+# Install Node dependencies
+RUN npm install
+
+# Copy application source
+COPY . .
+
+# Build CSS, SCSS, and JavaScript
+RUN npm run build
+
+
+# ==========================================
+# STAGE 2: LARAVEL APPLICATION
+# ==========================================
 FROM php:8.4-apache
 
 # Environment
@@ -40,6 +62,9 @@ WORKDIR /var/www/html
 
 # Copy Laravel application
 COPY . .
+
+# Copy compiled Vite assets from frontend stage
+COPY --from=frontend /app/public/build ./public/build
 
 # Install production dependencies
 RUN composer install \
