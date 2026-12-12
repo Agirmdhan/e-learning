@@ -34,6 +34,12 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('home') }}">Dashboard</a>
                             </li>
+                            @if(auth()->user()->role === 'admin')
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{{ route('admin.users.index') }}">Admin Users</a>
+                                </li>
+                            @endif
+
                         @endauth
                     </ul>
 

@@ -23,6 +23,13 @@ Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle'
 Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/enroll', [HomeController::class, 'enroll'])->name('courses.enroll');
 
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\IsAdmin;
+
+Route::middleware(['auth', IsAdmin::class])->group(function () {
+    Route::resource('admin/users', UserController::class);
+});
+
     // Materi per course
     Route::get('/courses/{course}/materials', [MaterialController::class, 'index'])->name('courses.materials.index');
     Route::get('/courses/{course}/materials/create', [MaterialController::class, 'create'])->name('courses.materials.create');
