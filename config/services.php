@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'telegram' => [
+    'bot_token' => env('8734828739:AAHmtVXmphiTxRTgTj1S4YT2iU0hfTsQrWE'),
+    'webhook_secret' => env('490dbee19d5e3c72ca49cad51aabd5013283c944408aaae5fbc3273d51cb2cad'),
+    ],
 ];
