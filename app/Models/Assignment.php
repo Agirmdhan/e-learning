@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+
 class Assignment extends Model
 {
     protected $fillable = [
@@ -44,5 +45,9 @@ class Assignment extends Model
     public function isOverdue(): bool
     {
         return now()->isAfter($this->deadline);
+    }
+    public function reminders(): HasMany
+    {
+        return $this->hasMany(AssignmentReminder::class);
     }
 }
