@@ -19,14 +19,26 @@ require __DIR__.'/../vendor/autoload.php';
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
 try {
+    file_put_contents(
+        __DIR__ . '/../storage/logs/boot-debug.log',
+        "BEFORE HANDLE REQUEST\n",
+        FILE_APPEND
+    );
+
     $app->handleRequest(Request::capture());
+
+    file_put_contents(
+        __DIR__ . '/../storage/logs/boot-debug.log',
+        "AFTER HANDLE REQUEST\n",
+        FILE_APPEND
+    );
 } catch (\Throwable $e) {
     file_put_contents(
-        __DIR__ . '/../storage/logs/debug-render.log',
-        $e->getMessage() . PHP_EOL . $e->getTraceAsString() . PHP_EOL,
+        __DIR__ . '/../storage/logs/boot-debug.log',
+        get_class($e) . ': ' . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n",
         FILE_APPEND
     );
 
     http_response_code(500);
-    echo 'Laravel request error: ' . $e->getMessage();
+    echo 'LARAVEL_ERROR: ' . $e->getMessage();
 }
