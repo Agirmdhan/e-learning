@@ -23,7 +23,7 @@ Route::get('/home', [HomeController::class, 'index'])->name('home');
 Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle']);
 
 Route::middleware(['auth', IsAdmin::class])->group(function () {
-    Route::resource('admin/users', UserController::class);
+    Route::resource('admin/users', UserController::class)->names('admin.users');
 });
 
 Route::middleware('auth')->group(function () {
