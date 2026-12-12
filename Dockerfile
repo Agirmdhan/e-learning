@@ -116,6 +116,7 @@ PORT="${PORT:-10000}"
 
 # Run database migrations
 php artisan migrate --force
+php artisan db:seed --force
 
 sed -ri "s/^Listen 80$/Listen ${PORT}/" \
     /etc/apache2/ports.conf
