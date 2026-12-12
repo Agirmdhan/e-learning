@@ -22,6 +22,10 @@ Route::middleware('auth')->group(function () {
     // Materi per course
     Route::get('/courses/{course}/materials', [MaterialController::class, 'index'])->name('courses.materials.index');
     Route::get('/courses/{course}/materials/create', [MaterialController::class, 'create'])->name('courses.materials.create');
+use App\Http\Controllers\TelegramWebhookController;
+
+Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle']);
+
     Route::post('/courses/{course}/materials', [MaterialController::class, 'store'])->name('courses.materials.store');
     Route::get('/materials/{material}/edit', [MaterialController::class, 'edit'])->name('materials.edit');
     Route::put('/materials/{material}', [MaterialController::class, 'update'])->name('materials.update');

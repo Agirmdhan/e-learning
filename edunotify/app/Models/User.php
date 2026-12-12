@@ -74,4 +74,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(Submission::class, 'student_id');
     }
+    public function telegramConnection()
+    {
+        return $this->hasOne(TelegramConnection::class);
+    }
+
 }
