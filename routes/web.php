@@ -10,6 +10,31 @@ use App\Http\Controllers\TelegramConnectionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/__diag', function () {
+    $viewPath = resource_path('views/welcome.blade.php');
+    $renderedBytes = null;
+    $renderError = null;
+
+    try {
+        $renderedBytes = strlen(view('welcome')->render());
+    } catch (\Throwable $e) {
+        $renderError = get_class($e) . ': ' . $e->getMessage();
+    }
+
+    return response()->json([
+        'status' => 'diagnostic',
+        'laravel_version' => app()->version(),
+        'php_version' => PHP_VERSION,
+        'environment' => app()->environment(),
+        'view_exists' => file_exists($viewPath),
+        'view_file_bytes' => file_exists($viewPath) ? filesize($viewPath) : null,
+        'rendered_html_bytes' => $renderedBytes,
+        'render_error' => $renderError,
+        'vite_manifest_exists' => file_exists(public_path('build/manifest.json')),
+        'maintenance_file_exists' => file_exists(storage_path('framework/maintenance.php')),
+    ]);
+});
+
 Route::get('/', function () {
     return view('welcome');
 })->name('welcome');
