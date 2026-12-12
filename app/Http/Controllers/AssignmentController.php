@@ -68,7 +68,7 @@ class AssignmentController extends Controller
             $originalFileName = $file->getClientOriginalName();
         }
 
-        $course->assignments()->create([
+        $assignment = $course->assignments()->create([
             'title' => $validated['title'],
             'description' => $validated['description'] ?? null,
             'deadline' => $validated['deadline'],
@@ -144,10 +144,11 @@ class AssignmentController extends Controller
         return redirect()
             ->route('courses.assignments.index', $course)
             ->with('success', 'Tugas berhasil dihapus.');
-    
+    }
+
     protected function sendNotificationsToStudents(Assignment $assignment)
     {
-        $students = $assignment->course->students();
+        $students = $assignment->course->students()->with('telegramConnection')->get();
 
         foreach ($students as $student) {
             if ($student->isStudent() && $student->telegramConnection?->is_active) {
@@ -155,7 +156,6 @@ class AssignmentController extends Controller
                 $this->telegramService->sendToUser($student, $message);
             }
         }
-    }
     }
 
     public function show(Assignment $assignment)
