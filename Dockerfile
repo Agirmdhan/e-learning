@@ -91,6 +91,12 @@ RUN echo '<VirtualHost *:80>\n\
 RUN a2enmod rewrite
 
 
+# Apache and PHP debugging
+RUN echo "display_errors = On" >> /usr/local/etc/php/php.ini \
+    && echo "error_reporting = E_ALL" >> /usr/local/etc/php/php.ini \
+    && rm -f /var/www/html/index.html
+
+
 # Prepare Laravel storage permissions
 RUN mkdir -p \
     storage/framework/cache/data \
