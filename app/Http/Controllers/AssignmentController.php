@@ -79,8 +79,10 @@ class AssignmentController extends Controller
             'file_name' => $originalFileName,
         ]);
 
-        // Kirim notifikasi ke semua mahasiswa yang terhubung Telegram
-        $this->sendNotificationsToStudents($assignment);
+        // Kirim notifikasi ke semua mahasiswa yang terhubung Telegram hanya jika tugas dipublikasikan
+        if ($validated['is_published']) {
+            $this->sendNotificationsToStudents($assignment);
+        }
 
         return redirect()
             ->route('courses.assignments.index', $course)
@@ -124,6 +126,15 @@ class AssignmentController extends Controller
             'max_attempts' => $validated['max_attempts'] ?? $assignment->max_attempts,
             'is_published' => $validated['is_published'] ?? false,
         ]);
+
+        // Kirim notifikasi saat draft berubah menjadi publish. Gagal kirim tidak membatalkan simpan tugas.
+        if ($validated['is_published'] && $assignment->getOriginal('is_published') !== true) {
+            try {
+                $this->sendNotificationsToStudents($assignment);
+            } catch (\Throwable $e) {
+                Log::error('Telegram notif gagal saat update publish: ' . $e->getMessage());
+            }
+        }
 
         return redirect()
             ->route('courses.assignments.index', $assignment->course)
