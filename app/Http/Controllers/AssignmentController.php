@@ -7,9 +7,18 @@ use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use App\Services\TelegramNotificationService;
 
 class AssignmentController extends Controller
 {
+    protected $telegramService;
+
+    public function __construct(TelegramNotificationService $telegramService)
+    {
+        $this->telegramService = $telegramService;
+    }
+
     public function index(Course $course)
     {
         $this->authorize('view', $course);
@@ -69,6 +78,9 @@ class AssignmentController extends Controller
             'file_path' => $filePath,
             'file_name' => $originalFileName,
         ]);
+
+        // Kirim notifikasi ke semua mahasiswa yang terhubung Telegram
+        $this->sendNotificationsToStudents($assignment);
 
         return redirect()
             ->route('courses.assignments.index', $course)
@@ -132,6 +144,18 @@ class AssignmentController extends Controller
         return redirect()
             ->route('courses.assignments.index', $course)
             ->with('success', 'Tugas berhasil dihapus.');
+    
+    protected function sendNotificationsToStudents(Assignment $assignment)
+    {
+        $students = $assignment->course->students();
+
+        foreach ($students as $student) {
+            if ($student->isStudent() && $student->telegramConnection?->is_active) {
+                $message = "📝 Tugas Baru!\nMata Kuliah: {$assignment->course->name}\nJudul: {$assignment->title}\nDeadline: {$assignment->deadline->format('d F Y H:i')}";
+                $this->telegramService->sendToUser($student, $message);
+            }
+        }
+    }
     }
 
     public function show(Assignment $assignment)
