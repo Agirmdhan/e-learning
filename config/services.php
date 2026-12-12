@@ -1,18 +1,7 @@
+
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
 
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
@@ -36,7 +25,8 @@ return [
     ],
 
     'telegram' => [
-    'bot_token' => env('8734828739:AAHmtVXmphiTxRTgTj1S4YT2iU0hfTsQrWE'),
-    'webhook_secret' => env('490dbee19d5e3c72ca49cad51aabd5013283c944408aaae5fbc3273d51cb2cad'),
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
+
 ];

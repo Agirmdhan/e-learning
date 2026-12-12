@@ -41,10 +41,10 @@ class TelegramWebhookController extends Controller
 
                     $linkToken->update(['used_at' => now()]);
 
-                    $botToken = env('TELEGRAM_BOT_TOKEN');
+                    $botToken = config('services.telegram.bot_token');
                     Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
                         'chat_id' => $data['message']['chat']['id'],
-                        'text' => '✅ Akun Telegram berhasil dihubungkan ke CampusConnect Universitas Bakrie!',
+                        'text' => '✅ Akun Telegram berhasil dihubungkan ke Edunotify Universitas Bakrie!',
                     ]);
                 }
             }
