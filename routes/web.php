@@ -6,8 +6,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\TelegramWebhookController;
-use App\Http\Controllers\UserController;
-use App\Http\Middleware\IsAdmin;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -21,10 +19,6 @@ Route::get('/home', [HomeController::class, 'index'])->name('home');
 
 // Telegram Webhook
 Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle']);
-
-Route::middleware(['auth', IsAdmin::class])->group(function () {
-    Route::resource('admin/users', UserController::class)->names('admin.users');
-});
 
 Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/enroll', [HomeController::class, 'enroll'])->name('courses.enroll');
@@ -61,3 +55,4 @@ Route::middleware('auth')->group(function () {
     Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 });
+

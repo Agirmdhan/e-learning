@@ -9,9 +9,6 @@
             <li><a href="{{ route('home') }}"><i>🏛️</i> Site home</a></li>
             <li><a href="#"><i>📅</i> Calendar</a></li>
             <li><a href="{{ route('home') }}"><i>📚</i> My courses</a></li>
-            @if(auth()->user()->isAdmin())
-            <li><a href="{{ route('users.index') }}"><i>👥</i> Manajemen User</a></li>
-            @endif
         </ul>
         
         @if($courses->isNotEmpty())
