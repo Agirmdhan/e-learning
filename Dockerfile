@@ -118,6 +118,14 @@ PORT="${PORT:-10000}"
 php artisan migrate --force
 php artisan db:seed --force
 
+# Background cron worker
+(
+    while true; do
+        su -s /bin/sh -c "php artisan reminders:send" www-data >> /var/www/html/storage/logs/cron.log 2>&1
+        sleep 60
+    done
+) &
+
 sed -ri "s/^Listen 80$/Listen ${PORT}/" \
     /etc/apache2/ports.conf
 
