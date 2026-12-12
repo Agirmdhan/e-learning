@@ -1,5 +1,11 @@
 <?php
 
+
+// Force HTTPS for Render/Proxies
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') {
+    Illuminate\Support\Facades\URL::forceScheme('https');
+}
+
 use Illuminate\Foundation\Application;
 use Illuminate\Http\Request;
 
