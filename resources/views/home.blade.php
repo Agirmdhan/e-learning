@@ -52,6 +52,37 @@
             </div>
         </div>
 
+        @if($user->isStudent())
+        <!-- Notifikasi Telegram Card -->
+        <div class="mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent">
+                    <h6 class="mb-0 fw-bold">🔔 Notifikasi Telegram</h6>
+                </div>
+                <div class="card-body">
+                    @if($user->telegramConnection?->is_active)
+                        <div class="alert alert-success">
+                            ✅ Telegram sudah terhubung
+                        </div>
+                        <a href="{{ route('telegram.connect') }}" class="btn btn-outline-primary btn-sm w-100 mb-2">
+                            Hubungkan ulang
+                        </a>
+                    @else
+                        <a href="{{ route('telegram.connect') }}" class="btn btn-primary btn-sm w-100 mb-3">
+                            📱 Hubungkan Telegram
+                        </a>
+                        <ol class="text-sm mb-0">
+                            <li>Klik tombol <strong>"Hubungkan Telegram"</strong>.</li>
+                            <li>Di halaman berikutnya, klik <strong>"Buka Bot Telegram"</strong>.</li>
+                            <li>Tekan <strong>Start</strong> di bot (atau kirim <code>/start TOKEN</code>).</li>
+                            <li>Tunggu balasan <strong>"berhasil dihubungkan"</strong>. Selesai, cukup sekali saja.</li>
+                        </ol>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
+
         <!-- Recently Accessed Courses -->
         @if($recentCourses->isNotEmpty())
         <div class="mb-4">
