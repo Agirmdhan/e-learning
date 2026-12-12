@@ -1,3 +1,4 @@
+
 <?php
 
 use App\Http\Controllers\AnnouncementController;
@@ -5,6 +6,7 @@ use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\SubmissionController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -16,15 +18,15 @@ Auth::routes();
 
 Route::get('/home', [HomeController::class, 'index'])->name('home');
 
+// Telegram Webhook
+Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle']);
+
 Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/enroll', [HomeController::class, 'enroll'])->name('courses.enroll');
 
     // Materi per course
     Route::get('/courses/{course}/materials', [MaterialController::class, 'index'])->name('courses.materials.index');
     Route::get('/courses/{course}/materials/create', [MaterialController::class, 'create'])->name('courses.materials.create');
-use App\Http\Controllers\TelegramWebhookController;
-
-Route::post('/api/telegram/webhook', [TelegramWebhookController::class, 'handle']);
 
     Route::post('/courses/{course}/materials', [MaterialController::class, 'store'])->name('courses.materials.store');
     Route::get('/materials/{material}/edit', [MaterialController::class, 'edit'])->name('materials.edit');
