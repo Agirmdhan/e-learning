@@ -1,0 +1,54 @@
+<?php
+
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\SubmissionController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', function () {
+    return view('welcome');
+})->name('welcome');
+
+Auth::routes();
+
+Route::get('/home', [HomeController::class, 'index'])->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/courses/{course}/enroll', [HomeController::class, 'enroll'])->name('courses.enroll');
+
+    // Materi per course
+    Route::get('/courses/{course}/materials', [MaterialController::class, 'index'])->name('courses.materials.index');
+    Route::get('/courses/{course}/materials/create', [MaterialController::class, 'create'])->name('courses.materials.create');
+    Route::post('/courses/{course}/materials', [MaterialController::class, 'store'])->name('courses.materials.store');
+    Route::get('/materials/{material}/edit', [MaterialController::class, 'edit'])->name('materials.edit');
+    Route::put('/materials/{material}', [MaterialController::class, 'update'])->name('materials.update');
+    Route::delete('/materials/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
+    Route::get('/materials/{material}/download', [MaterialController::class, 'download'])->name('materials.download');
+
+    // Tugas per course
+    Route::get('/courses/{course}/assignments', [AssignmentController::class, 'index'])->name('courses.assignments.index');
+    Route::get('/courses/{course}/assignments/create', [AssignmentController::class, 'create'])->name('courses.assignments.create');
+    Route::post('/courses/{course}/assignments', [AssignmentController::class, 'store'])->name('courses.assignments.store');
+    Route::get('/assignments/{assignment}', [AssignmentController::class, 'show'])->name('assignments.show');
+    Route::get('/assignments/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
+    Route::put('/assignments/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+    Route::get('/assignments/{assignment}/download', [AssignmentController::class, 'download'])->name('assignments.download');
+
+    // Pengumpulan tugas (submissions)
+    Route::post('/assignments/{assignment}/submit', [SubmissionController::class, 'store'])->name('assignments.submit');
+    Route::get('/assignments/{assignment}/submissions', [SubmissionController::class, 'index'])->name('assignments.submissions.index');
+    Route::post('/submissions/{submission}/grade', [SubmissionController::class, 'grade'])->name('submissions.grade');
+    Route::get('/submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
+
+    // Pengumuman per course
+    Route::get('/courses/{course}/announcements', [AnnouncementController::class, 'index'])->name('courses.announcements.index');
+    Route::get('/courses/{course}/announcements/create', [AnnouncementController::class, 'create'])->name('courses.announcements.create');
+    Route::post('/courses/{course}/announcements', [AnnouncementController::class, 'store'])->name('courses.announcements.store');
+    Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+});
