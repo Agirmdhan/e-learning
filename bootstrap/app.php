@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             '/cron/reminders/send',
         ]);
         $middleware->trustProxies(at: '*');
+        $middleware->alias([
+            'admin' => \App\Http\Middleware\IsAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

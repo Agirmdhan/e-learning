@@ -48,5 +48,41 @@
     <div class="bg-white border border-gray-200 rounded-lg p-4 shadow">
         <div class="flex justify-between items-start gap-4">
             <div class="flex-1">
-                <h3 class="text-xl font-semibold">{{ $assignment->title }}</h3>
-                <p class="text-gray-600 text-sm mt-1">{{ $assignment->description }}</p>
+                <div class="mt-4 text-sm text-gray-700">
+                    <p><strong>Deadline:</strong> {{ $assignment->deadline->format('d M Y H:i') }}</p>
+                    @if ($assignment->file_path)
+                        <p><strong>File Tugas:</strong> <a href="{{ route('assignments.download', $assignment) }}" class="text-blue-600 hover:underline">{{ $assignment->file_name }}</a></p>
+                    @endif
+                </div>
+            </div>
+
+            @if (Auth::user()->isStudent())
+                @php
+                    $mySubmissions = $assignment->submissions->where('student_id', Auth::id())->sortByDesc('attempt_number');
+                    $attemptsUsed = $mySubmissions->count();
+                @endphp
+                <div class="border-t mt-4 pt-4">
+                    <h4 class="font-bold">Status Pengumpulan ({{ $attemptsUsed }}/{{ $assignment->max_attempts }})</h4>
+                    @if ($mySubmissions->isNotEmpty())
+                        @foreach ($mySubmissions as $submission)
+                            <p>Nilai: {{ $submission->grade ?? 'Belum dinilai' }}</p>
+                        @endforeach
+                    @endif
+                    @if ($attemptsUsed < $assignment->max_attempts)
+                        <form action="{{ route('assignments.submit', $assignment) }}" method="POST" enctype="multipart/form-data" class="mt-2">
+                            @csrf
+                            <input type="file" name="file" class="form-control mb-2">
+                            <textarea name="notes" class="form-control mb-2" placeholder="Catatan"></textarea>
+                            <button type="submit" class="btn btn-primary">Kumpul</button>
+                        </form>
+                    @endif
+                </div>
+            @elseif (Auth::user()->role === 'lecturer' || Auth::user()->role === 'admin')
+                <div class="mt-4">
+                    <a href="{{ route('assignments.submissions.index', $assignment) }}" class="btn btn-info">Daftar Pengumpulan</a>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+@endsection

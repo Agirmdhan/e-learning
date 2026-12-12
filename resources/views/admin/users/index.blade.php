@@ -24,7 +24,7 @@
                     @endif
 
                     <!-- Form Tambah User -->
-                    <form action="{{ route('users.store') }}" method="POST" class="mb-4 p-3 bg-light rounded">
+                    <form action="{{ route('admin.users.store') }}" method="POST" class="mb-4 p-3 bg-light rounded">
                         @csrf
                         <h5 class="mb-3 text-secondary">Tambah Pengguna Baru</h5>
                         <div class="row g-3">
@@ -77,7 +77,7 @@
                                     </td>
                                     <td>
                                         @if($user->id !== auth()->id())
-                                        <form action="{{ route('users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Hapus user ini?')">
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Hapus user ini?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
