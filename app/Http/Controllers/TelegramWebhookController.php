@@ -48,7 +48,7 @@ if (isset($data['message']['text']) && str_starts_with($data['message']['text'],
 
             Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
                 'chat_id' => $chatId,
-                'text' => '✅ Akun Telegram berhasil dihubungkan ke CampusConnect Universitas Bakrie!',
+                'text' => '✅ Akun Telegram berhasil dihubungkan ke EduNotify Universitas Bakrie!',
             ]);
         } else {
             Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
@@ -59,7 +59,7 @@ if (isset($data['message']['text']) && str_starts_with($data['message']['text'],
     } else {
         Http::post("https://api.telegram.org/bot{$botToken}/sendMessage", [
             'chat_id' => $chatId,
-            'text' => "👋 Halo! Selamat datang di CampusConnect Universitas Bakrie.\n\nBot ini akan membantu mengirimkan notifikasi materi dan tugas kuliah.\n\nUntuk menghubungkan akun, silakan buat token penghubung melalui dashboard EduNotify.",
+            'text' => "👋 Halo! Selamat datang di EduNotify Universitas Bakrie.\n\nBot ini akan membantu mengirimkan notifikasi materi dan tugas kuliah.\n\nUntuk menghubungkan akun, silakan buat token penghubung melalui dashboard EduNotify.",
         ]);
     }
 }
