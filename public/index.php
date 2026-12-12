@@ -18,4 +18,15 @@ require __DIR__.'/../vendor/autoload.php';
 /** @var Application $app */
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
-$app->handleRequest(Request::capture());
+try {
+    $app->handleRequest(Request::capture());
+} catch (\Throwable $e) {
+    file_put_contents(
+        __DIR__ . '/../storage/logs/debug-render.log',
+        $e->getMessage() . PHP_EOL . $e->getTraceAsString() . PHP_EOL,
+        FILE_APPEND
+    );
+
+    http_response_code(500);
+    echo 'Laravel request error: ' . $e->getMessage();
+}
