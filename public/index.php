@@ -19,25 +19,13 @@ require __DIR__.'/../vendor/autoload.php';
 $app = require_once __DIR__.'/../bootstrap/app.php';
 
 try {
-    file_put_contents(
-        __DIR__ . '/../storage/logs/boot-debug.log',
-        "BEFORE HANDLE REQUEST\n",
-        FILE_APPEND
-    );
+    error_log("EDUNOTIFY DEBUG: BEFORE HANDLE REQUEST");
 
     $app->handleRequest(Request::capture());
 
-    file_put_contents(
-        __DIR__ . '/../storage/logs/boot-debug.log',
-        "AFTER HANDLE REQUEST\n",
-        FILE_APPEND
-    );
+    error_log("EDUNOTIFY DEBUG: AFTER HANDLE REQUEST");
 } catch (\Throwable $e) {
-    file_put_contents(
-        __DIR__ . '/../storage/logs/boot-debug.log',
-        get_class($e) . ': ' . $e->getMessage() . "\n" . $e->getTraceAsString() . "\n",
-        FILE_APPEND
-    );
+    error_log("EDUNOTIFY DEBUG ERROR: " . $e);
 
     http_response_code(500);
     echo 'LARAVEL_ERROR: ' . $e->getMessage();
