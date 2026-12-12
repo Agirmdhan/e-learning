@@ -9,6 +9,8 @@ use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TelegramConnectionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 
 Route::get('/__diag', function () {
     $viewPath = resource_path('views/welcome.blade.php');
@@ -82,5 +84,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
     Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+});
+
+Route::post('/cron/reminders/send', function (Request $request) {
+    $secret = request('token') ?? $request->header('X-Cron-Secret');
+
+    if ($secret !== env('CRON_SECRET')) {
+        abort(403);
+    }
+
+    $exitCode = Artisan::call('reminders:send');
+
+    return response()->json([
+        'status' => 'ok',
+        'exit_code' => $exitCode,
+    ]);
 });
 

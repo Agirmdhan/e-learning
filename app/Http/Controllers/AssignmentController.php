@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Artisan;
 use App\Services\TelegramNotificationService;
 
 class AssignmentController extends Controller
@@ -84,6 +85,13 @@ class AssignmentController extends Controller
             $this->sendNotificationsToStudents($assignment);
         }
 
+        // Jadwalkan pengingat deadline lewat Telegram
+        try {
+            Artisan::call('reminders:schedule', ['assignment' => $assignment->id]);
+        } catch (\Throwable $e) {
+            Log::error('Reminder schedule gagal: ' . $e->getMessage());
+        }
+
         return redirect()
             ->route('courses.assignments.index', $course)
             ->with('success', 'Tugas berhasil dibuat.');
@@ -134,6 +142,13 @@ class AssignmentController extends Controller
             } catch (\Throwable $e) {
                 Log::error('Telegram notif gagal saat update publish: ' . $e->getMessage());
             }
+        }
+
+        // Jadwalkan ulang pengingat deadline jika deadline diedit
+        try {
+            Artisan::call('reminders:schedule', ['assignment' => $assignment->id]);
+        } catch (\Throwable $e) {
+            Log::error('Reminder schedule gagal: ' . $e->getMessage());
         }
 
         return redirect()

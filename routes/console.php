@@ -7,7 +7,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-
 Artisan::command('telegram:test {email}', function ($email) {
     $user = \App\Models\User::where('email', $email)->first();
 
