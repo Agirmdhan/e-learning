@@ -31,18 +31,25 @@ RUN apt-get update && apt-get install -y \
 # Install Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+ENV COMPOSER_ALLOW_SUPERUSER=1
+
 WORKDIR /var/www/html
 
-# Copy application
-COPY . .
+# Copy composer files first
+COPY composer.json composer.lock ./
 
-# Install production dependencies
+# Install production dependencies with verbose output and ignore platform reqs
 RUN composer install \
     --no-dev \
     --prefer-dist \
     --optimize-autoloader \
     --no-interaction \
-    --no-scripts
+    --no-scripts \
+    --ignore-platform-req=ext-* \
+    -vvv
+
+# Copy rest of application
+COPY . .
 
 
 # Configure Apache document root
