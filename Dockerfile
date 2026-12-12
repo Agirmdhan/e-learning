@@ -79,23 +79,17 @@ RUN composer install \
 # Generate Laravel package manifest
 RUN php artisan package:discover --ansi
 
-# Configure Apache document root
-RUN sed -ri \
-    -e 's!/var/www/html!/var/www/html/public!g' \
-    /etc/apache2/sites-available/000-default.conf \
-    /etc/apache2/apache2.conf
+# Configure Apache DocumentRoot explicitly
+RUN echo '<VirtualHost *:80>\n\
+    DocumentRoot /var/www/html/public\n\
+    <Directory /var/www/html/public>\n\
+        AllowOverride All\n\
+        Require all granted\n\
+    </Directory>\n\
+</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
 
-# Enable Apache modules
 RUN a2enmod rewrite
 
-# Laravel directory configuration
-RUN printf '%s\n' \
-    '<Directory /var/www/html/public>' \
-    '    AllowOverride All' \
-    '    Require all granted' \
-    '</Directory>' \
-    > /etc/apache2/conf-available/laravel.conf \
-    && a2enconf laravel
 
 # Prepare Laravel storage permissions
 RUN mkdir -p \
