@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\AssignmentReminder;
 use App\Services\TelegramNotificationService;
 use Illuminate\Console\Command;
+use Carbon\Carbon;
 
 class RemindersSend extends Command
 {
@@ -19,12 +20,14 @@ class RemindersSend extends Command
         $reminders = AssignmentReminder::whereNull('sent_at')
             ->where('remind_at', '<=', $now)
             ->with(['assignment.course', 'user'])
-            ->get();
+            ->get()
+            ->groupBy('user_id');
 
         $sent = 0;
         $failed = 0;
 
-        foreach ($reminders as $reminder) {
+        foreach ($reminders as $userId => $userReminders) {
+            $reminder = $userReminders->sortByDesc('remind_at')->first();
             $assignment = $reminder->assignment;
 
             // Stop jika tugas tidak dipublish atau deadline sudah lewat
@@ -49,7 +52,21 @@ class RemindersSend extends Command
                 continue;
             }
 
-            $message = "⏰ Pengingat Tugas {$reminder->reminder_type}!\nMata Kuliah: {$assignment->course->name}\nJudul: {$assignment->title}\nDeadline: {$assignment->deadline->format('d F Y H:i')}\n";
+            // Hitung sisa waktu saat dikirim (dalam menit)
+            $diffInMinutes = $assignment->deadline->diffInMinutes($now, false); // false = bukan absolute
+            $sisaMenit = max(0, round($diffInMinutes));
+
+            // Format waktu deadline di WIB
+            $deadlineWIB = $assignment->deadline->timezone('Asia/Jakarta')->format('d F Y, H:i T');
+            $sisaFormat = $sisaMenit > 0
+                ? ( $sisaMenit >= 60 ? floor($sisaMenit/60) . ' jam ' . $sisaMenit%60 . ' menit' : $sisaMenit . ' menit' )
+                : '0 menit';
+
+            $message = "⏰ Pengingat Tugas!\n"
+                . "Mata Kuliah: {$assignment->course->name}\n"
+                . "Tugas: {$assignment->title}\n"
+                . "Sisa waktu: {$sisaFormat}\n"
+                . "Deadline: {$deadlineWIB}\n";
 
             $success = $telegramService->sendToUser($user, $message);
 

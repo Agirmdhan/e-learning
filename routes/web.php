@@ -87,9 +87,16 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::post('/cron/reminders/send', function (Request $request) {
+    // Baca CRON_SECRET dari config, tolak semua request kalau kosong
+    $cronSecret = config('services.cron.secret');
+
+    if (empty($cronSecret)) {
+        return response()->json(['status' => 'error', 'message' => 'CRON_SECRET not configured on server'], 403);
+    }
+
     $secret = request('token') ?? $request->header('X-Cron-Secret');
 
-    if ($secret !== env('CRON_SECRET')) {
+    if ($secret !== $cronSecret) {
         abort(403);
     }
 

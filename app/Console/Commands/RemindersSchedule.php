@@ -35,11 +35,12 @@ class RemindersSchedule extends Command
         }
 
         $intervals = [
-            ['type' => '1hari', 'hours' => 24],
+            ['type' => '24jam', 'hours' => 24],
             ['type' => '12jam', 'hours' => 12],
             ['type' => '6jam', 'hours' => 6],
             ['type' => '3jam', 'hours' => 3],
             ['type' => '1jam', 'hours' => 1],
+            ['type' => '30mnt', 'minutes' => 30],
             ['type' => '10mnt', 'minutes' => 10],
         ];
 
@@ -56,8 +57,19 @@ class RemindersSchedule extends Command
                 continue;
             }
 
+            // Dapatkan jadwal yang sudah dibuat untuk mahasiswa ini di tugas ini
+            $existing = AssignmentReminder::where('assignment_id', $assignment->id)
+                ->where('user_id', $student->id)
+                ->pluck('reminder_type');
+
             foreach ($intervals as $interval) {
                 $type = $interval['type'];
+
+                // Kecualikan jadwal yang sudah pernah dibuat untuk mahasiswa ini
+                if ($existing->contains($type)) {
+                    continue;
+                }
+
                 $remindAt = $deadline->copy()->subHours($interval['hours'] ?? 0)->subMinutes($interval['minutes'] ?? 0);
 
                 if ($remindAt->isPast()) {

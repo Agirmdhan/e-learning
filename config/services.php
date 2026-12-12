@@ -27,4 +27,8 @@ return [
         'bot_token' => env('TELEGRAM_BOT_TOKEN'),
         'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
     ],
+
+    'cron' => [
+        'secret' => env('CRON_SECRET'),
+    ],
 ];
