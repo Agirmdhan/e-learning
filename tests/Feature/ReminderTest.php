@@ -71,4 +71,32 @@ class ReminderTest extends TestCase
             'reminder_type' => '30mnt',
         ]);
     }
+
+    public function test_format_sisa_waktu_all_intervals(): void
+    {
+        $command = new \App\Console\Commands\RemindersSend();
+
+        // Test 1 hari (1440 menit)
+        $this->assertEquals('1 hari', $command->formatSisaWaktu(1440));
+        // Test 12 jam (720 menit)
+        $this->assertEquals('12 jam', $command->formatSisaWaktu(720));
+        // Test 6 jam (360 menit)
+        $this->assertEquals('6 jam', $command->formatSisaWaktu(360));
+        // Test 3 jam (180 menit)
+        $this->assertEquals('3 jam', $command->formatSisaWaktu(180));
+        // Test 1 jam (60 menit)
+        $this->assertEquals('1 jam', $command->formatSisaWaktu(60));
+        // Test 30 menit
+        $this->assertEquals('30 menit', $command->formatSisaWaktu(30));
+        // Test 10 menit
+        $this->assertEquals('10 menit', $command->formatSisaWaktu(10));
+        // Test gabungan: 1 jam 25 menit (85 menit)
+        $this->assertEquals('1 jam 25 menit', $command->formatSisaWaktu(85));
+        // Test gabungan: 2 hari 3 jam 15 menit
+        $this->assertEquals('2 hari 3 jam 15 menit', $command->formatSisaWaktu(2 * 1440 + 3 * 60 + 15));
+        // Test 0 menit
+        $this->assertEquals('0 menit', $command->formatSisaWaktu(0));
+        // Test negatif
+        $this->assertEquals('0 menit', $command->formatSisaWaktu(-5));
+    }
 }

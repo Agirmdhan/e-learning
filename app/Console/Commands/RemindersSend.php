@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\AssignmentReminder;
 use App\Services\TelegramNotificationService;
 use Illuminate\Console\Command;
-use Carbon\Carbon;
 
 class RemindersSend extends Command
 {
@@ -21,14 +20,23 @@ class RemindersSend extends Command
             ->where('remind_at', '<=', $now)
             ->with(['assignment.course', 'user'])
             ->get()
-            ->groupBy('user_id');
+            ->groupBy(['user_id', 'assignment_id']);
 
         $sent = 0;
         $failed = 0;
 
-        foreach ($reminders as $userId => $userReminders) {
-            $reminder = $userReminders->sortByDesc('remind_at')->first();
+        foreach ($reminders as $key => $groupReminders) {
+            // Ambil reminder paling dekat dengan deadline (remind_at terbesar)
+            $reminder = $groupReminders->sortByDesc('remind_at')->first();
             $assignment = $reminder->assignment;
+
+            // Tandai reminder lain di grup yang sama (yang lebih awal) sebagai sudah terkirim
+            foreach ($groupReminders as $r) {
+                if ($r->id !== $reminder->id) {
+                    $r->sent_at = $now;
+                    $r->save();
+                }
+            }
 
             // Stop jika tugas tidak dipublish atau deadline sudah lewat
             if (!$assignment->is_published || $assignment->deadline->isPast()) {
@@ -52,15 +60,14 @@ class RemindersSend extends Command
                 continue;
             }
 
-            // Hitung sisa waktu saat dikirim (dalam menit)
-            $diffInMinutes = $assignment->deadline->diffInMinutes($now, false); // false = bukan absolute
-            $sisaMenit = max(0, round($diffInMinutes));
+            // Hitung sisa waktu saat dikirim (dalam menit) - arah benar: now -> deadline, bulatkan ke atas
+            $sisaMenit = (int) ceil($now->diffInMinutes($assignment->deadline, false));
+
+            // Format sisa waktu: 1 hari, 12 jam, 6 jam, 3 jam, 1 jam, 30 menit, 10 menit, atau gabungan
+            $sisaFormat = $this->formatSisaWaktu($sisaMenit);
 
             // Format waktu deadline di WIB
             $deadlineWIB = $assignment->deadline->timezone('Asia/Jakarta')->format('d F Y, H:i T');
-            $sisaFormat = $sisaMenit > 0
-                ? ( $sisaMenit >= 60 ? floor($sisaMenit/60) . ' jam ' . $sisaMenit%60 . ' menit' : $sisaMenit . ' menit' )
-                : '0 menit';
 
             $message = "⏰ Pengingat Tugas!\n"
                 . "Mata Kuliah: {$assignment->course->name}\n"
@@ -81,5 +88,35 @@ class RemindersSend extends Command
 
         $this->info("Terkirim: {$sent}, Gagal: {$failed}.");
         return 0;
+    }
+
+    public function formatSisaWaktu(int $totalMenit): string
+    {
+        if ($totalMenit <= 0) {
+            return '0 menit';
+        }
+
+        $parts = [];
+
+        // Hari (1440 menit = 1 hari)
+        if ($totalMenit >= 1440) {
+            $hari = (int) floor($totalMenit / 1440);
+            $parts[] = $hari === 1 ? '1 hari' : "{$hari} hari";
+            $totalMenit %= 1440;
+        }
+
+        // Jam
+        if ($totalMenit >= 60) {
+            $jam = (int) floor($totalMenit / 60);
+            $parts[] = $jam === 1 ? '1 jam' : "{$jam} jam";
+            $totalMenit %= 60;
+        }
+
+        // Menit sisa
+        if ($totalMenit > 0) {
+            $parts[] = $totalMenit === 1 ? '1 menit' : "{$totalMenit} menit";
+        }
+
+        return implode(' ', $parts);
     }
 }
