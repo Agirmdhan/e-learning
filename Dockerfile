@@ -121,7 +121,7 @@ php artisan db:seed --force
 # Background cron worker
 (
     while true; do
-        su -s /bin/sh -c "php artisan reminders:send" www-data >> /var/www/html/storage/logs/cron.log 2>&1
+        su -s /bin/sh -c "php artisan reminders:send" www-data >> /var/www/html/storage/logs/cron.log 2>&1 || true
         sleep 60
     done
 ) &

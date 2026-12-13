@@ -5,12 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 
 class Assignment extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'course_id',
+        'user_id',
         'title',
         'description',
         'file_path',

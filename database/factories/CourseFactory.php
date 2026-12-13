@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,7 +19,10 @@ class CourseFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'code' => 'CS101',
+            'name' => 'Test Course',
+            'description' => 'Test Description',
+            'created_by' => User::factory(),
         ];
     }
 }
