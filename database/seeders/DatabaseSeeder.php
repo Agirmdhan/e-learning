@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@edunotify.test'],
             [
-                'name' => 'Admin EduNotify',
+                'name' => 'Admin RemindU',
                 'password' => 'password123',
                 'role' => 'admin',
                 'is_active' => true,

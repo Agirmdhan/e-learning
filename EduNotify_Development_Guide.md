@@ -1,4 +1,4 @@
-# EduNotify --- Dokumen Pengembangan E-Learning (MVP)
+# RemindU --- Dokumen Pengembangan E-Learning (MVP)
 
 **Versi:** 1.0\
 **Status:** Draft rancangan awal\
@@ -9,7 +9,7 @@
 
 ## 1. Ringkasan Proyek
 
-EduNotify adalah aplikasi Learning Management System (LMS) berbasis web
+RemindU adalah aplikasi Learning Management System (LMS) berbasis web
 yang dikembangkan secara mandiri menggunakan Laravel. Aplikasi ini
 mengadaptasi pola antarmuka LMS seperti Moodle, dengan fokus awal pada
 kebutuhan inti pembelajaran: pengelolaan pengguna, mata kuliah, materi,
@@ -609,7 +609,7 @@ sebagai modul terpisah tanpa mengubah fondasi utama aplikasi.
 
 ## Catatan untuk AI Coding Assistant / Developer
 
-Saat mengembangkan EduNotify:
+Saat mengembangkan RemindU:
 
 1.  Baca dokumen ini sebelum mengubah atau menambahkan fitur.
 2.  Kerjakan satu fase pada satu waktu.
@@ -627,5 +627,5 @@ Saat mengembangkan EduNotify:
     cara menjalankan, hasil pengujian, dan pekerjaan berikutnya.
 10. Hindari menambahkan fitur di luar MVP tanpa persetujuan.
 
-**Dokumen ini adalah baseline pengembangan EduNotify MVP.** Perbarui
+**Dokumen ini adalah baseline pengembangan RemindU MVP.** Perbarui
 nomor versi dan bagian keputusan ketika kebutuhan telah dikonfirmasi.

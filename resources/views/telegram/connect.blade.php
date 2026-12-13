@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Hubungkan Telegram - EduNotify</title>
+    <title>Hubungkan Telegram - RemindU</title>
     <style>
         body {
             font-family: system-ui, -apple-system, sans-serif;
@@ -70,7 +70,7 @@
 <body>
     <div class="max-w-md">
         <h1>Hubungkan Akun Telegram</h1>
-        <p>Klik tombol di bawah untuk menghubungkan akun Telegram Anda ke EduNotify. Setelah terhubung, Anda akan menerima notifikasi tugas dan mata kuliah.</p>
+        <p>Klik tombol di bawah untuk menghubungkan akun Telegram Anda ke RemindU. Setelah terhubung, Anda akan menerima notifikasi tugas dan mata kuliah.</p>
 
         <div class="alert">
             <strong>Berlaku 10 menit.</strong> Token ini akan kadaluarsa setelah 10 menit. Jika lewat dari waktu tersebut, silakan minta token baru.

@@ -19,7 +19,7 @@ Artisan::command('telegram:test {email}', function ($email) {
 
     $sent = $service->sendToUser(
         $user,
-        '🔔 Tes notifikasi EduNotify berhasil! Bot Telegram kamu sudah terhubung.'
+        '🔔 Tes notifikasi RemindU berhasil! Bot Telegram kamu sudah terhubung.'
     );
 
     if ($sent) {
