@@ -80,12 +80,12 @@
             {{ $token }}
         </div>
 
-        <a href="https://t.me{{ '?' }}start={{ $token }}" class="btn" target="_blank" rel="noopener noreferrer">
+        <a href="https://t.me/{{ $botUsername }}?start={{ $token }}" class="btn" target="_blank" rel="noopener noreferrer">
             📱 Hubungkan Telegram
         </a>
 
         <p style="margin-top: 1.5rem; font-size: 0.875rem; color: #6b7280;">
-            Bot username: @{{ $botUsername }}
+            Bot username: {{ '@'.$botUsername }}
         </p>
     </div>
 </body>

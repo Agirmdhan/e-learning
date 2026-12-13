@@ -41,6 +41,18 @@ class TelegramConnectViewTest extends TestCase
             ->assertSee('Hubungkan ulang');
     }
 
+    public function test_connect_page_loads_t_me_link_with_default_bot_username(): void
+    {
+        config(['services.telegram.bot_username' => 'Edunotify_UBBot']);
+
+        $student = User::factory()->create(['role' => 'student']);
+
+        $response = $this->actingAs($student)->get(route('telegram.connect'));
+
+        $response->assertOk()
+            ->assertSee('https://t.me/Edunotify_UBBot?start=');
+    }
+
     public function test_lecturer_does_not_see_connect_card(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);

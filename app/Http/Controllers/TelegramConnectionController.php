@@ -28,7 +28,7 @@ class TelegramConnectionController extends Controller
 
         return view('telegram.connect', [
             'token' => $token,
-            'botUsername' => env('TELEGRAM_BOT_USERNAME'),
+            'botUsername' => config('services.telegram.bot_username'),
         ]);
     }
 }
